@@ -1,4 +1,5 @@
 using TaskManagementSystem.Infrastructure;
+using TaskManagementSystem.Application.Mappings;
 namespace TaskManagementSystem.API
 {
     public class Program
@@ -10,6 +11,7 @@ namespace TaskManagementSystem.API
             // Add services to the container.
 
             builder.Services.AddControllers();
+            builder.Services.AddAutoMapper(typeof(TaskProfile).Assembly);
             // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
             builder.Services.AddEndpointsApiExplorer();
             builder.Services.AddSwaggerGen();
