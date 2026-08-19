@@ -1,4 +1,4 @@
-
+using TaskManagementSystem.Infrastructure;
 namespace TaskManagementSystem.API
 {
     public class Program
@@ -13,6 +13,8 @@ namespace TaskManagementSystem.API
             // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
             builder.Services.AddEndpointsApiExplorer();
             builder.Services.AddSwaggerGen();
+            builder.Services.AddInfrastructure(builder.Configuration);
+            builder.Services.AddInfrastructure(builder.Configuration);
 
             var app = builder.Build();
 

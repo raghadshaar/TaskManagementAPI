@@ -1,4 +1,6 @@
-﻿namespace TaskManagementSystem.Domain.Entities;
+﻿using System.ComponentModel.DataAnnotations;
+
+namespace TaskManagementSystem.Domain.Entities;
 
 public class Label
 {

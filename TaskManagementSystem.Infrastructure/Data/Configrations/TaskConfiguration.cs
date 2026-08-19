@@ -1,6 +1,8 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using TaskManagementSystem.Domain.Entities;
+using Task = TaskManagementSystem.Domain.Entities.Task;
+
 namespace TaskManagementSystem.Infrastructure.Persistence.Configurations;
 public class TaskConfiguration : IEntityTypeConfiguration<Task>
 {
