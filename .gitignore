@@ -1,3 +1,7 @@
-*.csproj.user
+.vs/
 bin/
 obj/
+
+*.user
+*.suo
+*.csproj.user
