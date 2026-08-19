@@ -15,4 +15,5 @@ public class User
     public ICollection<Task> CreatedTasks { get; set; } = new List<Task>();
     public ICollection<Task> AssignedTasks { get; set; } = new List<Task>();
     public ICollection<ProjectMember> ProjectMembers { get; set; } = new List<ProjectMember>();
+    public ICollection<Comment> Comments { get; set; } = new List<Comment>();
 }
