@@ -12,11 +12,6 @@ public class TaskProfile : Profile
     {
         CreateMap<CreateTaskDto, Task>();
         CreateMap<UpdateTaskDto, Task>();
-        CreateMap<Task, TaskDto>()
-            .ForMember(
-                dest => dest.IsOverdue,
-                opt => opt.MapFrom(src =>
-                    src.DueDate < DateTime.UtcNow &&
-                    src.Status != TaskStatus.Completed));
+        CreateMap<Task, TaskDto>();
     }
 }
