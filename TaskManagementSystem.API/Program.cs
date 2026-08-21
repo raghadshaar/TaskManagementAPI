@@ -1,5 +1,6 @@
 using TaskManagementSystem.Infrastructure;
 using TaskManagementSystem.Application.Mappings;
+using TaskManagementSystem.Application.DependencyInjection;
 namespace TaskManagementSystem.API
 {
     public class Program
@@ -16,7 +17,7 @@ namespace TaskManagementSystem.API
             builder.Services.AddEndpointsApiExplorer();
             builder.Services.AddSwaggerGen();
             builder.Services.AddInfrastructure(builder.Configuration);
-            builder.Services.AddInfrastructure(builder.Configuration);
+            builder.Services.AddApplicationServices();
 
             var app = builder.Build();
 
