@@ -14,15 +14,13 @@ public class TaskService : ITaskService
     private readonly ITaskRepository _taskRepository;
     private readonly IMapper _mapper;
 
-    public TaskService(
-        ITaskRepository taskRepository,
-        IMapper mapper)
+    public TaskService(ITaskRepository taskRepository, IMapper mapper)
     {
         _taskRepository = taskRepository;
         _mapper = mapper;
     }
 
-    public async Task<TaskDto> CreateTaskAsync(CreateTaskDto dto,int createdByUserId)
+    public async Task<TaskDto> CreateTaskAsync(CreateTaskDto dto, int createdByUserId)
     {
         var task = _mapper.Map<TaskEntity>(dto);
 
@@ -59,8 +57,7 @@ public class TaskService : ITaskService
         return _mapper.Map<TaskDto>(task);
     }
 
-    public async Task<IEnumerable<TaskDto>> GetTasksAsync(
-        TaskQueryParameters parameters)
+    public async Task<IEnumerable<TaskDto>> GetTasksAsync(TaskQueryParameters parameters)
     {
         var tasks = await _taskRepository.GetFilteredAsync(parameters);
 
@@ -102,7 +99,7 @@ public class TaskService : ITaskService
 
         return _mapper.Map<TaskDto>(task);
     }
-    private static bool IsValidStatusTransition(TaskStatus currentStatus,TaskStatus newStatus)
+    private static bool IsValidStatusTransition(TaskStatus currentStatus, TaskStatus newStatus)
     {
         if (newStatus == TaskStatus.Cancelled)
             return currentStatus != TaskStatus.Cancelled;

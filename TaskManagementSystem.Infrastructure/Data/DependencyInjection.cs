@@ -1,7 +1,10 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using TaskManagementSystem.Infrastructure.Persistence;
+using TaskManagementSystem.Application.Interfaces.Repositories;
+using TaskManagementSystem.Infrastructure.Data;
+using TaskManagementSystem.Infrastructure.Repositories;
+
 namespace TaskManagementSystem.Infrastructure;
 public static class DependencyInjection
 {
@@ -14,8 +17,9 @@ public static class DependencyInjection
         {
             throw new InvalidOperationException("Connection string 'DefaultConnection' was not found.");
         }
-        services.AddDbContext<TaskManagementDbContext>(options =>
-            options.UseSqlServer(connectionString));
+        services.AddDbContext<TaskManagementDbContext>(options =>options.UseSqlServer(connectionString));
+        services.AddScoped<ITaskRepository, TaskRepository>();
+
         return services;
     }
 }

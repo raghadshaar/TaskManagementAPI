@@ -1,10 +1,13 @@
-﻿namespace TaskManagementSystem.Application.Models;
+﻿using TaskManagementSystem.Domain.Enums;
+using TaskStatus = TaskManagementSystem.Domain.Enums.TaskStatus;
+
+namespace TaskManagementSystem.Application.Models;
 
 public class TaskQueryParameters
 {
     public string? Search { get; set; }
-    public int? Status { get; set; }
-    public int? Priority { get; set; }
+    public TaskStatus? Status { get; set; }
+    public TaskPriority? Priority { get; set; }
     public DateTime? DueDateFrom { get; set; }
     public DateTime? DueDateTo { get; set; }
     public int? PageNumber { get; set; }

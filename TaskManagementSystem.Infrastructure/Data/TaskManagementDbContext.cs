@@ -2,7 +2,7 @@
 using TaskManagementSystem.Domain.Entities;
 using Task = TaskManagementSystem.Domain.Entities.Task;
 
-namespace TaskManagementSystem.Infrastructure.Persistence;
+namespace TaskManagementSystem.Infrastructure.Data;
 
 public class TaskManagementDbContext : DbContext
 {
