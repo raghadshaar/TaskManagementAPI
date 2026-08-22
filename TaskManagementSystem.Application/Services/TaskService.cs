@@ -100,7 +100,11 @@ public class TaskService : ITaskService
             return null;
         }
 
-        EnsureUserCanAccessTask(task, userId);
+        if (task.CreatedByUserId != userId)
+        {
+            throw new UnauthorizedAccessException(
+                "You are not allowed to update this task.");
+        }
 
         if (dto.AssignedToUserId.HasValue)
         {

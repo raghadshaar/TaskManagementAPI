@@ -1,4 +1,5 @@
 ﻿using AutoMapper;
+using TaskManagementSystem.Application.DTOs;
 using TaskManagementSystem.Application.DTOs.Projects;
 using TaskManagementSystem.Application.DTOs.Tasks;
 using TaskManagementSystem.Application.Interfaces.Repositories;
@@ -13,13 +14,15 @@ public class ProjectService : IProjectService
     private readonly IRepository<Project> _projectRepository;
     private readonly IProjectRepository _projectSpecificRepository;
     private readonly IRepository<ProjectMember> _projectMemberRepository;
+    private readonly IRepository<User> _userRepository;
     private readonly IMapper _mapper;
 
-    public ProjectService(IRepository<Project> projectRepository, IProjectRepository projectSpecificRepository, IRepository<ProjectMember> projectMemberRepository, IMapper mapper)
+    public ProjectService(IRepository<Project> projectRepository, IProjectRepository projectSpecificRepository, IRepository<ProjectMember> projectMemberRepository, IRepository<User> userRepository, IMapper mapper)
     {
         _projectRepository = projectRepository;
         _projectSpecificRepository = projectSpecificRepository;
         _projectMemberRepository = projectMemberRepository;
+        _userRepository = userRepository;
         _mapper = mapper;
     }
 
@@ -138,5 +141,77 @@ public class ProjectService : IProjectService
         var tasks = await _projectSpecificRepository.GetTasksByProjectIdAsync(projectId);
 
         return _mapper.Map<IEnumerable<TaskDto>>(tasks);
+    }
+    public async Task<IEnumerable<ProjectMemberDto>> GetProjectMembersAsync(int projectId, int userId)
+    {
+        var project = await _projectRepository.GetByIdAsync(projectId);
+
+        if (project == null)
+        {
+            return Enumerable.Empty<ProjectMemberDto>();
+        }
+
+        var isMember = await _projectSpecificRepository.IsUserMemberAsync(projectId, userId);
+
+        if (!isMember)
+        {
+            throw new UnauthorizedAccessException(
+                "You are not a member of this project.");
+        }
+
+        var members = await _projectSpecificRepository.GetMembersAsync(projectId);
+
+        return _mapper.Map<IEnumerable<ProjectMemberDto>>(members);
+    }
+
+    public async Task<bool> AddProjectMemberAsync(int projectId, int memberUserId, int userId)
+    {
+        var project = await _projectRepository.GetByIdAsync(projectId);
+
+        if (project == null)
+        {
+            return false;
+        }
+
+        var isMember = await _projectSpecificRepository.IsUserMemberAsync(projectId, userId);
+
+        if (!isMember)
+        {
+            throw new UnauthorizedAccessException(
+                "You are not a member of this project.");
+        }
+
+        var user = await _userRepository.GetByIdAsync(memberUserId);
+
+        if (user == null)
+        {
+            return false;
+        }
+
+        return await _projectSpecificRepository.AddMemberAsync(
+            projectId,
+            memberUserId);
+    }
+
+    public async Task<bool> RemoveProjectMemberAsync(int projectId, int memberUserId, int userId)
+    {
+        var project = await _projectRepository.GetByIdAsync(projectId);
+
+        if (project == null)
+        {
+            return false;
+        }
+
+        var isMember = await _projectSpecificRepository.IsUserMemberAsync(projectId, userId);
+
+        if (!isMember)
+        {
+            throw new UnauthorizedAccessException(
+                "You are not a member of this project.");
+        }
+
+        return await _projectSpecificRepository.RemoveMemberAsync(
+            projectId,
+            memberUserId);
     }
 }

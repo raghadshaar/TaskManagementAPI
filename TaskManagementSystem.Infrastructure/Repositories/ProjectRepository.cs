@@ -33,4 +33,49 @@ public class ProjectRepository : Repository<Project>, IProjectRepository
             .Where(p => p.ProjectMembers.Any(pm => pm.UserId == userId))
             .ToListAsync();
     }
+    public async Task<IEnumerable<ProjectMember>> GetMembersAsync(int projectId)
+    {
+        return await _context.ProjectMembers
+            .Where(pm => pm.ProjectId == projectId)
+            .Include(pm => pm.User)
+            .ToListAsync();
+    }
+    public async Task<bool> AddMemberAsync(int projectId, int userId)
+    {
+        var exists = await _context.ProjectMembers
+            .AnyAsync(pm =>
+                pm.ProjectId == projectId &&
+                pm.UserId == userId);
+
+        if (exists)
+        {
+            return false;
+        }
+
+        await _context.ProjectMembers.AddAsync(new ProjectMember
+        {
+            ProjectId = projectId,
+            UserId = userId
+        });
+
+        return await _context.SaveChangesAsync() > 0;
+    }
+    public async Task<bool> RemoveMemberAsync(int projectId, int userId)
+    {
+        var member = await _context.ProjectMembers
+            .FirstOrDefaultAsync(pm =>
+                pm.ProjectId == projectId &&
+                pm.UserId == userId);
+
+        if (member == null)
+        {
+            return false;
+        }
+
+        _context.ProjectMembers.Remove(member);
+
+        await _context.SaveChangesAsync();
+
+        return true;
+    }
 }

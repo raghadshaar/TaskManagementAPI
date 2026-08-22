@@ -1,6 +1,7 @@
 ﻿using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using TaskManagementSystem.Application.DTOs.Labels;
 using TaskManagementSystem.Application.DTOs.Tasks;
 using TaskManagementSystem.Application.Interfaces.Services;
 using TaskManagementSystem.Application.Models;
@@ -135,5 +136,57 @@ public class TasksController : ControllerBase
         }
 
         return userId;
+    }
+    [HttpGet("{id:int}/labels")]
+    [ProducesResponseType(200, Type = typeof(IEnumerable<LabelDto>))]
+    [ProducesResponseType(404)]
+    [ProducesResponseType(403)]
+    public async Task<IActionResult> GetTaskLabels(int id)
+    {
+        var userId = GetCurrentUserId();
+
+        var labels = await _taskService.GetTaskLabelsAsync(id, userId);
+
+        return Ok(labels);
+    }
+    [HttpPost("{taskId:int}/labels/{labelId:int}")]
+    [ProducesResponseType(200)]
+    [ProducesResponseType(404)]
+    [ProducesResponseType(403)]
+    public async Task<IActionResult> AddLabelToTask(int taskId, int labelId)
+    {
+        var userId = GetCurrentUserId();
+
+        var added = await _taskService.AddLabelToTaskAsync(
+            taskId,
+            labelId,
+            userId);
+
+        if (!added)
+        {
+            return NotFound();
+        }
+
+        return Ok(new { message = "Label added to task successfully." });
+    }
+    [HttpDelete("{taskId:int}/labels/{labelId:int}")]
+    [ProducesResponseType(204)]
+    [ProducesResponseType(404)]
+    [ProducesResponseType(403)]
+    public async Task<IActionResult> RemoveLabelFromTask(int taskId, int labelId)
+    {
+        var userId = GetCurrentUserId();
+
+        var removed = await _taskService.RemoveLabelFromTaskAsync(
+            taskId,
+            labelId,
+            userId);
+
+        if (!removed)
+        {
+            return NotFound();
+        }
+
+        return NoContent();
     }
 }

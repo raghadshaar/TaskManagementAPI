@@ -1,6 +1,7 @@
 ﻿using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using TaskManagementSystem.Application.DTOs;
 using TaskManagementSystem.Application.DTOs.Projects;
 using TaskManagementSystem.Application.DTOs.Tasks;
 using TaskManagementSystem.Application.Interfaces.Services;
@@ -134,5 +135,59 @@ public class ProjectsController : ControllerBase
         }
 
         return userId;
+    }
+    [HttpGet("{id:int}/members")]
+    [ProducesResponseType(200, Type = typeof(IEnumerable<ProjectMemberDto>))]
+    [ProducesResponseType(404)]
+    [ProducesResponseType(403)]
+    public async Task<IActionResult> GetProjectMembers(int id)
+    {
+        var userId = GetCurrentUserId();
+
+        var members = await _projectService.GetProjectMembersAsync(id, userId);
+
+        return Ok(members);
+    }
+
+    [HttpPost("{projectId:int}/members/{userId:int}")]
+    [ProducesResponseType(200)]
+    [ProducesResponseType(404)]
+    [ProducesResponseType(403)]
+    public async Task<IActionResult> AddProjectMember(int projectId, int userId)
+    {
+        var currentUserId = GetCurrentUserId();
+
+        var added = await _projectService.AddProjectMemberAsync(
+            projectId,
+            userId,
+            currentUserId);
+
+        if (!added)
+        {
+            return NotFound();
+        }
+
+        return Ok(new { message = "User added to project successfully." });
+    }
+
+    [HttpDelete("{projectId:int}/members/{userId:int}")]
+    [ProducesResponseType(204)]
+    [ProducesResponseType(404)]
+    [ProducesResponseType(403)]
+    public async Task<IActionResult> RemoveProjectMember(int projectId, int userId)
+    {
+        var currentUserId = GetCurrentUserId();
+
+        var removed = await _projectService.RemoveProjectMemberAsync(
+            projectId,
+            userId,
+            currentUserId);
+
+        if (!removed)
+        {
+            return NotFound();
+        }
+
+        return NoContent();
     }
 }

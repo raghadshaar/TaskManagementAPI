@@ -10,7 +10,6 @@ namespace TaskManagementSystem.API.Controllers;
 [ApiController]
 [Authorize]
 [Tags("Comments")]
-
 public class CommentsController : ControllerBase
 {
     private readonly ICommentService _commentService;
@@ -20,7 +19,8 @@ public class CommentsController : ControllerBase
         _commentService = commentService;
     }
 
-    [HttpGet("task/{taskId:int}")]
+    // GET: api/Comments/task/{taskId}
+    [HttpGet("task/{taskId:int}", Order = 1)]
     [ProducesResponseType(200, Type = typeof(IEnumerable<CommentDto>))]
     [ProducesResponseType(403)]
     public async Task<IActionResult> GetCommentsByTaskId(int taskId)
@@ -34,15 +34,18 @@ public class CommentsController : ControllerBase
         return Ok(comments);
     }
 
-    [HttpGet("{id:int}")]
+    // GET: api/Comments/{id}
+    [HttpGet("{id:int}", Order = 2)]
     [ProducesResponseType(200, Type = typeof(CommentDto))]
-    [ProducesResponseType(404)]
     [ProducesResponseType(403)]
+    [ProducesResponseType(404)]
     public async Task<IActionResult> GetComment(int id)
     {
         var userId = GetCurrentUserId();
 
-        var comment = await _commentService.GetCommentByIdAsync(id, userId);
+        var comment = await _commentService.GetCommentByIdAsync(
+            id,
+            userId);
 
         if (comment == null)
         {
@@ -52,11 +55,13 @@ public class CommentsController : ControllerBase
         return Ok(comment);
     }
 
-    [HttpPost]
+    // POST: api/Comments
+    [HttpPost(Order = 3)]
     [ProducesResponseType(201, Type = typeof(CommentDto))]
     [ProducesResponseType(403)]
     [ProducesResponseType(404)]
-    public async Task<IActionResult> CreateComment([FromBody] CreateCommentDto commentDto)
+    public async Task<IActionResult> CreateComment(
+        [FromBody] CreateCommentDto commentDto)
     {
         var userId = GetCurrentUserId();
 
@@ -77,15 +82,18 @@ public class CommentsController : ControllerBase
         }
     }
 
-    [HttpDelete("{id:int}")]
+    // DELETE: api/Comments/{id}
+    [HttpDelete("{id:int}", Order = 4)]
     [ProducesResponseType(204)]
-    [ProducesResponseType(404)]
     [ProducesResponseType(403)]
+    [ProducesResponseType(404)]
     public async Task<IActionResult> DeleteComment(int id)
     {
         var userId = GetCurrentUserId();
 
-        var deleted = await _commentService.DeleteCommentAsync(id, userId);
+        var deleted = await _commentService.DeleteCommentAsync(
+            id,
+            userId);
 
         if (!deleted)
         {
@@ -101,7 +109,8 @@ public class CommentsController : ControllerBase
 
         if (!int.TryParse(userIdClaim, out var userId))
         {
-            throw new UnauthorizedAccessException("Invalid user identity.");
+            throw new UnauthorizedAccessException(
+                "Invalid user identity.");
         }
 
         return userId;
