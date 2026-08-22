@@ -7,6 +7,8 @@ using TaskManagementSystem.API.Converters;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using System.Text;
+using TaskManagementSystem.API.Middleware;
+
 namespace TaskManagementSystem.API
 {
     public class Program
@@ -75,6 +77,8 @@ namespace TaskManagementSystem.API
             }
 
             app.UseHttpsRedirection();
+
+            app.UseMiddleware<GlobalExceptionMiddleware>();
 
             app.UseAuthentication();
 
