@@ -5,6 +5,7 @@ using TaskManagementSystem.Domain.Entities;
 using TaskManagementSystem.Infrastructure.Data;
 using TaskEntity = TaskManagementSystem.Domain.Entities.Task;
 using Label = TaskManagementSystem.Domain.Entities.Label;
+
 namespace TaskManagementSystem.Infrastructure.Repositories;
 
 public class TaskRepository : Repository<TaskEntity>, ITaskRepository
@@ -13,9 +14,13 @@ public class TaskRepository : Repository<TaskEntity>, ITaskRepository
     {
     }
 
-    public async Task<IEnumerable<TaskEntity>> GetFilteredAsync(TaskQueryParameters parameters)
+    public async Task<IEnumerable<TaskEntity>> GetFilteredAsync(TaskQueryParameters parameters, int userId)
     {
         IQueryable<TaskEntity> query = _dbSet;
+
+        query = query.Where(t =>
+            t.CreatedByUserId == userId ||
+            t.AssignedToUserId == userId);
 
         query = ApplyFilters(query, parameters);
         query = ApplySorting(query, parameters);
@@ -88,6 +93,7 @@ public class TaskRepository : Repository<TaskEntity>, ITaskRepository
 
         return query;
     }
+
     public async Task<IEnumerable<Label>> GetLabelsByTaskIdAsync(int taskId)
     {
         return await _context.TaskLabels

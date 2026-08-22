@@ -22,4 +22,9 @@ public class ProjectRepository : Repository<Project>, IProjectRepository
             .Where(t => t.ProjectId == projectId)
             .ToListAsync();
     }
+    public async Task<bool> IsUserMemberAsync(int projectId, int userId)
+    {
+        return await _context.ProjectMembers
+            .AnyAsync(pm => pm.ProjectId == projectId && pm.UserId == userId);
+    }
 }

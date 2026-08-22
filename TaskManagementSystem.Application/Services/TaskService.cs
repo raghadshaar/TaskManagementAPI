@@ -65,27 +65,14 @@ public class TaskService : ITaskService
         return _mapper.Map<TaskDto>(task);
     }
 
-    public async Task<bool> DeleteTaskAsync(int id, int userId)
+    public async Task<IEnumerable<TaskDto>> GetTasksAsync(TaskQueryParameters parameters, int userId)
     {
-        var task = await _taskRepository.GetByIdAsync(id);
+        var tasks = await _taskRepository.GetFilteredAsync(parameters, userId);
 
-        if (task == null)
-        {
-            return false;
-        }
-
-        if (task.CreatedByUserId != userId)
-        {
-            throw new UnauthorizedAccessException("You are not allowed to delete this task.");
-        }
-
-        _taskRepository.Delete(task);
-        await _taskRepository.SaveAsync();
-
-        return true;
+        return _mapper.Map<IEnumerable<TaskDto>>(tasks);
     }
 
-    public async Task<TaskDto?> GetTaskByIdAsync(int id)
+    public async Task<TaskDto?> GetTaskByIdAsync(int id, int userId)
     {
         var task = await _taskRepository.GetByIdAsync(id);
 
@@ -94,14 +81,9 @@ public class TaskService : ITaskService
             return null;
         }
 
+        EnsureUserCanAccessTask(task, userId);
+
         return _mapper.Map<TaskDto>(task);
-    }
-
-    public async Task<IEnumerable<TaskDto>> GetTasksAsync(TaskQueryParameters parameters)
-    {
-        var tasks = await _taskRepository.GetFilteredAsync(parameters);
-
-        return _mapper.Map<IEnumerable<TaskDto>>(tasks);
     }
 
     public async Task<TaskDto?> UpdateTaskAsync(int id, UpdateTaskDto dto, int userId)
@@ -118,10 +100,8 @@ public class TaskService : ITaskService
             return null;
         }
 
-        if (task.CreatedByUserId != userId)
-        {
-            throw new UnauthorizedAccessException("You are not allowed to update this task.");
-        }
+        EnsureUserCanAccessTask(task, userId);
+
         if (dto.AssignedToUserId.HasValue)
         {
             var assignedUser = await _userRepository.GetByIdAsync(dto.AssignedToUserId.Value);
@@ -142,7 +122,28 @@ public class TaskService : ITaskService
         return _mapper.Map<TaskDto>(task);
     }
 
-    public async Task<TaskDto?> UpdateStatusAsync(int id, TaskStatus newStatus)
+    public async Task<bool> DeleteTaskAsync(int id, int userId)
+    {
+        var task = await _taskRepository.GetByIdAsync(id);
+
+        if (task == null)
+        {
+            return false;
+        }
+
+        if (task.CreatedByUserId != userId)
+        {
+            throw new UnauthorizedAccessException(
+                "You are not allowed to delete this task.");
+        }
+
+        _taskRepository.Delete(task);
+        await _taskRepository.SaveAsync();
+
+        return true;
+    }
+
+    public async Task<TaskDto?> UpdateStatusAsync(int id, TaskStatus newStatus, int userId)
     {
         var task = await _taskRepository.GetByIdAsync(id);
 
@@ -150,6 +151,8 @@ public class TaskService : ITaskService
         {
             return null;
         }
+
+        EnsureUserCanAccessTask(task, userId);
 
         if (!IsValidStatusTransition(task.Status, newStatus))
         {
@@ -166,6 +169,67 @@ public class TaskService : ITaskService
         return _mapper.Map<TaskDto>(task);
     }
 
+    public async Task<IEnumerable<LabelDto>> GetTaskLabelsAsync(int taskId, int userId)
+    {
+        var task = await _taskRepository.GetByIdAsync(taskId);
+
+        if (task == null)
+        {
+            return Enumerable.Empty<LabelDto>();
+        }
+
+        EnsureUserCanAccessTask(task, userId);
+
+        var labels = await _taskRepository.GetLabelsByTaskIdAsync(taskId);
+
+        return _mapper.Map<IEnumerable<LabelDto>>(labels);
+    }
+
+    public async Task<bool> AddLabelToTaskAsync(int taskId, int labelId, int userId)
+    {
+        var task = await _taskRepository.GetByIdAsync(taskId);
+
+        if (task == null)
+        {
+            return false;
+        }
+
+        EnsureUserCanAccessTask(task, userId);
+
+        var label = await _labelRepository.GetByIdAsync(labelId);
+
+        if (label == null)
+        {
+            return false;
+        }
+
+        return await _taskRepository.AddLabelAsync(taskId, labelId);
+    }
+
+    public async Task<bool> RemoveLabelFromTaskAsync(int taskId, int labelId, int userId)
+    {
+        var task = await _taskRepository.GetByIdAsync(taskId);
+
+        if (task == null)
+        {
+            return false;
+        }
+
+        EnsureUserCanAccessTask(task, userId);
+
+        return await _taskRepository.RemoveLabelAsync(taskId, labelId);
+    }
+
+    private static void EnsureUserCanAccessTask(TaskEntity task, int userId)
+    {
+        if (task.CreatedByUserId != userId &&
+            task.AssignedToUserId != userId)
+        {
+            throw new UnauthorizedAccessException(
+                "You are not allowed to access this task.");
+        }
+    }
+
     private static bool IsValidStatusTransition(TaskStatus currentStatus, TaskStatus newStatus)
     {
         if (newStatus == TaskStatus.Cancelled)
@@ -179,43 +243,5 @@ public class TaskService : ITaskService
             TaskStatus.InProgress => newStatus == TaskStatus.Completed,
             _ => false
         };
-    }
-
-    public async Task<IEnumerable<LabelDto>> GetTaskLabelsAsync(int taskId)
-    {
-        var labels = await _taskRepository.GetLabelsByTaskIdAsync(taskId);
-
-        return _mapper.Map<IEnumerable<LabelDto>>(labels);
-    }
-
-    public async Task<bool> AddLabelToTaskAsync(int taskId, int labelId)
-    {
-        var task = await _taskRepository.GetByIdAsync(taskId);
-
-        if (task == null)
-        {
-            return false;
-        }
-
-        var label = await _labelRepository.GetByIdAsync(labelId);
-
-        if (label == null)
-        {
-            return false;
-        }
-
-        return await _taskRepository.AddLabelAsync(taskId, labelId);
-    }
-
-    public async Task<bool> RemoveLabelFromTaskAsync(int taskId, int labelId)
-    {
-        var task = await _taskRepository.GetByIdAsync(taskId);
-
-        if (task == null)
-        {
-            return false;
-        }
-
-        return await _taskRepository.RemoveLabelAsync(taskId, labelId);
     }
 }

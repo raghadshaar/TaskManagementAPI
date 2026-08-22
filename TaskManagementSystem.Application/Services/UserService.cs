@@ -14,11 +14,7 @@ public class UserService : IUserService
     private readonly IMapper _mapper;
     private readonly IJwtService _jwtService;
 
-    public UserService(
-        IUserRepository userRepository,
-        IPasswordHasher passwordHasher,
-        IMapper mapper,
-        IJwtService jwtService)
+    public UserService(IUserRepository userRepository, IPasswordHasher passwordHasher, IMapper mapper, IJwtService jwtService)
     {
         _userRepository = userRepository;
         _passwordHasher = passwordHasher;
@@ -33,11 +29,19 @@ public class UserService : IUserService
         return _mapper.Map<IEnumerable<UserDto>>(users);
     }
 
-    public async Task<UserDto?> GetUserByIdAsync(int id)
+    public async Task<UserDto?> GetUserByIdAsync(int id, int userId)
     {
+        if (id != userId)
+        {
+            throw new UnauthorizedAccessException(
+                "You are not allowed to access this user.");
+        }
+
         var user = await _userRepository.GetByIdAsync(id);
 
-        return user == null ? null: _mapper.Map<UserDto>(user);
+        return user == null
+            ? null
+            : _mapper.Map<UserDto>(user);
     }
 
     public async Task<UserDto> CreateUserAsync(CreateUserDto userDto)
@@ -63,8 +67,14 @@ public class UserService : IUserService
         return _mapper.Map<UserDto>(user);
     }
 
-    public async Task<UserDto?> UpdateUserAsync(int id,CreateUserDto userDto)
+    public async Task<UserDto?> UpdateUserAsync(int id, CreateUserDto userDto, int userId)
     {
+        if (id != userId)
+        {
+            throw new UnauthorizedAccessException(
+                "You are not allowed to update this user.");
+        }
+
         var user = await _userRepository.GetByIdAsync(id);
 
         if (user == null)
@@ -90,8 +100,14 @@ public class UserService : IUserService
         return _mapper.Map<UserDto>(user);
     }
 
-    public async Task<bool> DeleteUserAsync(int id)
+    public async Task<bool> DeleteUserAsync(int id, int userId)
     {
+        if (id != userId)
+        {
+            throw new UnauthorizedAccessException(
+                "You are not allowed to delete this user.");
+        }
+
         var user = await _userRepository.GetByIdAsync(id);
 
         if (user == null)
@@ -104,6 +120,7 @@ public class UserService : IUserService
 
         return true;
     }
+
     public async Task<string?> LoginAsync(LoginDto loginDto)
     {
         var user = await _userRepository.GetByEmailAsync(loginDto.Email);

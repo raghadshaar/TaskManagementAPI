@@ -6,9 +6,9 @@ namespace TaskManagementSystem.Application.Interfaces.Services;
 public interface IUserService
 {
     Task<IEnumerable<UserDto>> GetUsersAsync();
-    Task<UserDto?> GetUserByIdAsync(int id);
     Task<UserDto> CreateUserAsync(CreateUserDto userDto);
-    Task<UserDto?> UpdateUserAsync(int id, CreateUserDto userDto);
-    Task<bool> DeleteUserAsync(int id);
+    Task<UserDto?> GetUserByIdAsync(int id, int userId);
+    Task<UserDto?> UpdateUserAsync(int id, CreateUserDto userDto, int userId);
+    Task<bool> DeleteUserAsync(int id, int userId);
     Task<string?> LoginAsync(LoginDto loginDto);
 }
