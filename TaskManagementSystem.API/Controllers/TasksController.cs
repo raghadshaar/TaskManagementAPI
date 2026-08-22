@@ -3,7 +3,7 @@ using TaskManagementSystem.Application.DTOs.Tasks;
 using TaskManagementSystem.Application.Interfaces.Services;
 using TaskManagementSystem.Application.Models;
 using TaskStatus = TaskManagementSystem.Domain.Enums.TaskStatus;
-
+using TaskManagementSystem.Application.DTOs.Labels;
 namespace TaskManagementSystem.API.Controllers;
 
 [Route("api/[controller]")]
@@ -99,6 +99,52 @@ public class TasksController : ControllerBase
         var deleted = await _taskService.DeleteTaskAsync(id);
 
         if (!deleted)
+        {
+            return NotFound();
+        }
+
+        return NoContent();
+    }
+    [HttpGet("{taskId:int}/labels")]
+    [ProducesResponseType(200, Type = typeof(IEnumerable<LabelDto>))]
+    [ProducesResponseType(404)]
+    public async Task<IActionResult> GetTaskLabels(int taskId)
+    {
+        var task = await _taskService.GetTaskByIdAsync(taskId);
+
+        if (task == null)
+        {
+            return NotFound();
+        }
+
+        var labels = await _taskService.GetTaskLabelsAsync(taskId);
+
+        return Ok(labels);
+    }
+
+    [HttpPost("{taskId:int}/labels/{labelId:int}")]
+    [ProducesResponseType(204)]
+    [ProducesResponseType(404)]
+    public async Task<IActionResult> AddLabelToTask(int taskId, int labelId)
+    {
+        var added = await _taskService.AddLabelToTaskAsync(taskId, labelId);
+
+        if (!added)
+        {
+            return NotFound();
+        }
+
+        return NoContent();
+    }
+
+    [HttpDelete("{taskId:int}/labels/{labelId:int}")]
+    [ProducesResponseType(204)]
+    [ProducesResponseType(404)]
+    public async Task<IActionResult> RemoveLabelFromTask(int taskId, int labelId)
+    {
+        var removed = await _taskService.RemoveLabelFromTaskAsync(taskId, labelId);
+
+        if (!removed)
         {
             return NotFound();
         }
