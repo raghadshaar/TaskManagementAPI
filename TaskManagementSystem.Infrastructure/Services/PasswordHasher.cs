@@ -1,0 +1,12 @@
+﻿using System.Security.Cryptography;
+using TaskManagementSystem.Application.Interfaces.Services;
+
+namespace TaskManagementSystem.Infrastructure.Services;
+
+public class PasswordHasher : IPasswordHasher
+{
+    public string HashPassword(string password)
+    {
+        return BCrypt.Net.BCrypt.HashPassword(password);
+    }
+}

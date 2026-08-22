@@ -4,7 +4,7 @@ using TaskManagementSystem.Application.Models;
 using TaskManagementSystem.Domain.Entities;
 using TaskManagementSystem.Infrastructure.Data;
 using TaskEntity = TaskManagementSystem.Domain.Entities.Task;
-
+using Label = TaskManagementSystem.Domain.Entities.Label;
 namespace TaskManagementSystem.Infrastructure.Repositories;
 
 public class TaskRepository : Repository<TaskEntity>, ITaskRepository

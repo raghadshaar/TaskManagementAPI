@@ -1,6 +1,6 @@
 ﻿using TaskEntity = TaskManagementSystem.Domain.Entities.Task;
 using TaskManagementSystem.Application.Models;
-
+using TaskManagementSystem.Domain.Entities;
 namespace TaskManagementSystem.Application.Interfaces.Repositories;
 
 public interface ITaskRepository : IRepository<TaskEntity>

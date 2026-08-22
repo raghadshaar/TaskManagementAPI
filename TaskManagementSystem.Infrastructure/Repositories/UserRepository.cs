@@ -7,10 +7,7 @@ namespace TaskManagementSystem.Infrastructure.Repositories;
 
 public class UserRepository : Repository<User>, IUserRepository
 {
-    public UserRepository(TaskManagementDbContext context)
-: base(context)
-    {
-    }
+    public UserRepository(TaskManagementDbContext context): base(context) { }
 
     public async Task<User?> GetByEmailAsync(string email)
     {
