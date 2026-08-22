@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Authorization;
+﻿using System.Security.Claims;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using TaskManagementSystem.Application.DTOs.User;
 using TaskManagementSystem.Application.DTOs.Users;
@@ -50,22 +51,15 @@ public class UsersController : ControllerBase
     }
 
     [Authorize]
-    [HttpGet]
-    [ProducesResponseType(200, Type = typeof(IEnumerable<UserDto>))]
-    public async Task<IActionResult> GetUsers()
-    {
-        var users = await _userService.GetUsersAsync();
-
-        return Ok(users);
-    }
-
-    [Authorize]
     [HttpGet("{id:int}")]
     [ProducesResponseType(200, Type = typeof(UserDto))]
     [ProducesResponseType(404)]
+    [ProducesResponseType(403)]
     public async Task<IActionResult> GetUser(int id)
     {
-        var user = await _userService.GetUserByIdAsync(id);
+        var userId = GetCurrentUserId();
+
+        var user = await _userService.GetUserByIdAsync(id, userId);
 
         if (user == null)
         {
@@ -79,12 +73,15 @@ public class UsersController : ControllerBase
     [HttpPut("{id:int}")]
     [ProducesResponseType(200, Type = typeof(UserDto))]
     [ProducesResponseType(404)]
+    [ProducesResponseType(403)]
     [ProducesResponseType(409)]
     public async Task<IActionResult> UpdateUser(int id, [FromBody] CreateUserDto userDto)
     {
         try
         {
-            var user = await _userService.UpdateUserAsync(id, userDto);
+            var userId = GetCurrentUserId();
+
+            var user = await _userService.UpdateUserAsync(id, userDto, userId);
 
             if (user == null)
             {
@@ -103,9 +100,12 @@ public class UsersController : ControllerBase
     [HttpDelete("{id:int}")]
     [ProducesResponseType(204)]
     [ProducesResponseType(404)]
+    [ProducesResponseType(403)]
     public async Task<IActionResult> DeleteUser(int id)
     {
-        var deleted = await _userService.DeleteUserAsync(id);
+        var userId = GetCurrentUserId();
+
+        var deleted = await _userService.DeleteUserAsync(id, userId);
 
         if (!deleted)
         {
@@ -113,5 +113,17 @@ public class UsersController : ControllerBase
         }
 
         return NoContent();
+    }
+
+    private int GetCurrentUserId()
+    {
+        var userIdClaim = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+        if (!int.TryParse(userIdClaim, out var userId))
+        {
+            throw new UnauthorizedAccessException("Invalid user identity.");
+        }
+
+        return userId;
     }
 }

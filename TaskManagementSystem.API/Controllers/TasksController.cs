@@ -1,4 +1,5 @@
 ﻿using System.Security.Claims;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using TaskManagementSystem.Application.DTOs.Tasks;
 using TaskManagementSystem.Application.Interfaces.Services;
@@ -9,6 +10,7 @@ namespace TaskManagementSystem.API.Controllers;
 
 [Route("api/[controller]")]
 [ApiController]
+[Authorize]
 public class TasksController : ControllerBase
 {
     private readonly ITaskService _taskService;
@@ -22,7 +24,9 @@ public class TasksController : ControllerBase
     [ProducesResponseType(200, Type = typeof(IEnumerable<TaskDto>))]
     public async Task<IActionResult> GetTasks([FromQuery] TaskQueryParameters parameters)
     {
-        var tasks = await _taskService.GetTasksAsync(parameters);
+        var userId = GetCurrentUserId();
+
+        var tasks = await _taskService.GetTasksAsync(parameters, userId);
 
         return Ok(tasks);
     }
@@ -30,9 +34,12 @@ public class TasksController : ControllerBase
     [HttpGet("{id:int}")]
     [ProducesResponseType(200, Type = typeof(TaskDto))]
     [ProducesResponseType(404)]
+    [ProducesResponseType(403)]
     public async Task<IActionResult> GetTask(int id)
     {
-        var task = await _taskService.GetTaskByIdAsync(id);
+        var userId = GetCurrentUserId();
+
+        var task = await _taskService.GetTaskByIdAsync(id, userId);
 
         if (task == null)
         {
@@ -47,9 +54,9 @@ public class TasksController : ControllerBase
     [ProducesResponseType(400)]
     public async Task<IActionResult> CreateTask([FromBody] CreateTaskDto taskDto)
     {
-        var createdByUserId = 1;
+        var userId = GetCurrentUserId();
 
-        var task = await _taskService.CreateTaskAsync(taskDto, createdByUserId);
+        var task = await _taskService.CreateTaskAsync(taskDto, userId);
 
         return CreatedAtAction(nameof(GetTask), new { id = task.Id }, task);
     }
@@ -57,9 +64,10 @@ public class TasksController : ControllerBase
     [HttpPut("{id:int}")]
     [ProducesResponseType(200, Type = typeof(TaskDto))]
     [ProducesResponseType(404)]
+    [ProducesResponseType(403)]
     public async Task<IActionResult> UpdateTask(int id, [FromBody] UpdateTaskDto updatedTask)
     {
-        var userId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+        var userId = GetCurrentUserId();
 
         var task = await _taskService.UpdateTaskAsync(id, updatedTask, userId);
 
@@ -75,11 +83,14 @@ public class TasksController : ControllerBase
     [ProducesResponseType(200, Type = typeof(TaskDto))]
     [ProducesResponseType(400)]
     [ProducesResponseType(404)]
+    [ProducesResponseType(403)]
     public async Task<IActionResult> UpdateStatus(int id, [FromBody] TaskStatus newStatus)
     {
         try
         {
-            var task = await _taskService.UpdateStatusAsync(id, newStatus);
+            var userId = GetCurrentUserId();
+
+            var task = await _taskService.UpdateStatusAsync(id, newStatus, userId);
 
             if (task == null)
             {
@@ -97,9 +108,10 @@ public class TasksController : ControllerBase
     [HttpDelete("{id:int}")]
     [ProducesResponseType(204)]
     [ProducesResponseType(404)]
+    [ProducesResponseType(403)]
     public async Task<IActionResult> DeleteTask(int id)
     {
-        var userId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+        var userId = GetCurrentUserId();
 
         var deleted = await _taskService.DeleteTaskAsync(id, userId);
 
@@ -109,5 +121,17 @@ public class TasksController : ControllerBase
         }
 
         return NoContent();
+    }
+
+    private int GetCurrentUserId()
+    {
+        var userIdClaim = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+        if (!int.TryParse(userIdClaim, out var userId))
+        {
+            throw new UnauthorizedAccessException("Invalid user identity.");
+        }
+
+        return userId;
     }
 }

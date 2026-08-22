@@ -1,8 +1,10 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using System.Security.Claims;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using TaskManagementSystem.Application.DTOs.Projects;
 using TaskManagementSystem.Application.DTOs.Tasks;
 using TaskManagementSystem.Application.Interfaces.Services;
-using Microsoft.AspNetCore.Authorization;
+
 namespace TaskManagementSystem.API.Controllers;
 
 [Route("api/[controller]")]
@@ -21,7 +23,9 @@ public class ProjectsController : ControllerBase
     [ProducesResponseType(200, Type = typeof(IEnumerable<ProjectDto>))]
     public async Task<IActionResult> GetProjects()
     {
-        var projects = await _projectService.GetProjectsAsync();
+        var userId = GetCurrentUserId();
+
+        var projects = await _projectService.GetProjectsAsync(userId);
 
         return Ok(projects);
     }
@@ -29,9 +33,12 @@ public class ProjectsController : ControllerBase
     [HttpGet("{id:int}")]
     [ProducesResponseType(200, Type = typeof(ProjectDto))]
     [ProducesResponseType(404)]
+    [ProducesResponseType(403)]
     public async Task<IActionResult> GetProject(int id)
     {
-        var project = await _projectService.GetProjectByIdAsync(id);
+        var userId = GetCurrentUserId();
+
+        var project = await _projectService.GetProjectByIdAsync(id, userId);
 
         if (project == null)
         {
@@ -44,16 +51,19 @@ public class ProjectsController : ControllerBase
     [HttpGet("{id:int}/tasks")]
     [ProducesResponseType(200, Type = typeof(IEnumerable<TaskDto>))]
     [ProducesResponseType(404)]
+    [ProducesResponseType(403)]
     public async Task<IActionResult> GetProjectTasks(int id)
     {
-        var project = await _projectService.GetProjectByIdAsync(id);
+        var userId = GetCurrentUserId();
+
+        var project = await _projectService.GetProjectByIdAsync(id, userId);
 
         if (project == null)
         {
             return NotFound();
         }
 
-        var tasks = await _projectService.GetProjectTasksAsync(id);
+        var tasks = await _projectService.GetProjectTasksAsync(id, userId);
 
         return Ok(tasks);
     }
@@ -61,10 +71,11 @@ public class ProjectsController : ControllerBase
     [HttpPost]
     [ProducesResponseType(201, Type = typeof(ProjectDto))]
     [ProducesResponseType(400)]
-    public async Task<IActionResult> CreateProject(
-        [FromBody] CreateProjectDto projectDto)
+    public async Task<IActionResult> CreateProject([FromBody] CreateProjectDto projectDto)
     {
-        var project = await _projectService.CreateProjectAsync(projectDto);
+        var userId = GetCurrentUserId();
+
+        var project = await _projectService.CreateProjectAsync(projectDto, userId);
 
         return CreatedAtAction(
             nameof(GetProject),
@@ -75,11 +86,15 @@ public class ProjectsController : ControllerBase
     [HttpPut("{id:int}")]
     [ProducesResponseType(200, Type = typeof(ProjectDto))]
     [ProducesResponseType(404)]
-    public async Task<IActionResult> UpdateProject(
-        int id,
-        [FromBody] CreateProjectDto projectDto)
+    [ProducesResponseType(403)]
+    public async Task<IActionResult> UpdateProject(int id, [FromBody] CreateProjectDto projectDto)
     {
-        var project = await _projectService.UpdateProjectAsync(id, projectDto);
+        var userId = GetCurrentUserId();
+
+        var project = await _projectService.UpdateProjectAsync(
+            id,
+            projectDto,
+            userId);
 
         if (project == null)
         {
@@ -92,9 +107,12 @@ public class ProjectsController : ControllerBase
     [HttpDelete("{id:int}")]
     [ProducesResponseType(204)]
     [ProducesResponseType(404)]
+    [ProducesResponseType(403)]
     public async Task<IActionResult> DeleteProject(int id)
     {
-        var deleted = await _projectService.DeleteProjectAsync(id);
+        var userId = GetCurrentUserId();
+
+        var deleted = await _projectService.DeleteProjectAsync(id, userId);
 
         if (!deleted)
         {
@@ -102,5 +120,17 @@ public class ProjectsController : ControllerBase
         }
 
         return NoContent();
+    }
+
+    private int GetCurrentUserId()
+    {
+        var userIdClaim = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+        if (!int.TryParse(userIdClaim, out var userId))
+        {
+            throw new UnauthorizedAccessException("Invalid user identity.");
+        }
+
+        return userId;
     }
 }

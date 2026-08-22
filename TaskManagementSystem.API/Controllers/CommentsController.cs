@@ -20,9 +20,14 @@ public class CommentsController : ControllerBase
 
     [HttpGet("task/{taskId:int}")]
     [ProducesResponseType(200, Type = typeof(IEnumerable<CommentDto>))]
+    [ProducesResponseType(403)]
     public async Task<IActionResult> GetCommentsByTaskId(int taskId)
     {
-        var comments = await _commentService.GetCommentsByTaskIdAsync(taskId);
+        var userId = GetCurrentUserId();
+
+        var comments = await _commentService.GetCommentsByTaskIdAsync(
+            taskId,
+            userId);
 
         return Ok(comments);
     }
@@ -30,9 +35,12 @@ public class CommentsController : ControllerBase
     [HttpGet("{id:int}")]
     [ProducesResponseType(200, Type = typeof(CommentDto))]
     [ProducesResponseType(404)]
+    [ProducesResponseType(403)]
     public async Task<IActionResult> GetComment(int id)
     {
-        var comment = await _commentService.GetCommentByIdAsync(id);
+        var userId = GetCurrentUserId();
+
+        var comment = await _commentService.GetCommentByIdAsync(id, userId);
 
         if (comment == null)
         {
@@ -44,16 +52,22 @@ public class CommentsController : ControllerBase
 
     [HttpPost]
     [ProducesResponseType(201, Type = typeof(CommentDto))]
+    [ProducesResponseType(403)]
     [ProducesResponseType(404)]
     public async Task<IActionResult> CreateComment([FromBody] CreateCommentDto commentDto)
     {
-        var userId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+        var userId = GetCurrentUserId();
 
         try
         {
-            var comment = await _commentService.CreateCommentAsync(commentDto, userId);
+            var comment = await _commentService.CreateCommentAsync(
+                commentDto,
+                userId);
 
-            return CreatedAtAction(nameof(GetComment), new { id = comment.Id }, comment);
+            return CreatedAtAction(
+                nameof(GetComment),
+                new { id = comment.Id },
+                comment);
         }
         catch (KeyNotFoundException ex)
         {
@@ -64,9 +78,12 @@ public class CommentsController : ControllerBase
     [HttpDelete("{id:int}")]
     [ProducesResponseType(204)]
     [ProducesResponseType(404)]
+    [ProducesResponseType(403)]
     public async Task<IActionResult> DeleteComment(int id)
     {
-        var deleted = await _commentService.DeleteCommentAsync(id);
+        var userId = GetCurrentUserId();
+
+        var deleted = await _commentService.DeleteCommentAsync(id, userId);
 
         if (!deleted)
         {
@@ -74,5 +91,17 @@ public class CommentsController : ControllerBase
         }
 
         return NoContent();
+    }
+
+    private int GetCurrentUserId()
+    {
+        var userIdClaim = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+        if (!int.TryParse(userIdClaim, out var userId))
+        {
+            throw new UnauthorizedAccessException("Invalid user identity.");
+        }
+
+        return userId;
     }
 }
