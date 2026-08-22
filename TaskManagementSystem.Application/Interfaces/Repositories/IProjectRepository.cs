@@ -6,4 +6,4 @@ namespace TaskManagementSystem.Application.Interfaces.Repositories;
 public interface IProjectRepository : IRepository<Project>
 {
     Task<IEnumerable<Task>> GetTasksByProjectIdAsync(int projectId);
-}س
+}
