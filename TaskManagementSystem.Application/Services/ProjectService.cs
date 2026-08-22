@@ -42,13 +42,12 @@ public class ProjectService : IProjectService
         var project = _mapper.Map<Project>(projectDto);
 
         await _projectRepository.AddAsync(project);
+        await _projectRepository.SaveAsync();
 
         return _mapper.Map<ProjectDto>(project);
     }
 
-    public async Task<ProjectDto?> UpdateProjectAsync(
-        int id,
-        CreateProjectDto projectDto)
+    public async Task<ProjectDto?> UpdateProjectAsync(int id, CreateProjectDto projectDto)
     {
         var project = await _projectRepository.GetByIdAsync(id);
 
@@ -60,6 +59,7 @@ public class ProjectService : IProjectService
         _mapper.Map(projectDto, project);
 
         _projectRepository.Update(project);
+        await _projectRepository.SaveAsync();
 
         return _mapper.Map<ProjectDto>(project);
     }
@@ -74,6 +74,7 @@ public class ProjectService : IProjectService
         }
 
         _projectRepository.Delete(project);
+        await _projectRepository.SaveAsync();
 
         return true;
     }

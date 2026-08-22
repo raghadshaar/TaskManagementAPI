@@ -21,6 +21,8 @@ public static class DependencyInjection
         services.AddDbContext<TaskManagementDbContext>(options =>options.UseSqlServer(connectionString));
         services.AddScoped<ITaskRepository, TaskRepository>();
         services.AddScoped<IProjectRepository, ProjectRepository>();
+        services.AddScoped<IRepository<Project>, ProjectRepository>();
+
 
         return services;
     }
