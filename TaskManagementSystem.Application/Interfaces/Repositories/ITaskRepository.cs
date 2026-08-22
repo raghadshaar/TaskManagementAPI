@@ -7,4 +7,7 @@ public interface ITaskRepository : IRepository<TaskEntity>
 {
     Task<IEnumerable<TaskEntity>> GetFilteredAsync(
         TaskQueryParameters parameters);
+    Task<IEnumerable<Label>> GetLabelsByTaskIdAsync(int taskId);
+    Task<bool> AddLabelAsync(int taskId, int labelId);
+    Task<bool> RemoveLabelAsync(int taskId, int labelId);
 }

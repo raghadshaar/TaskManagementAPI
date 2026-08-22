@@ -1,6 +1,7 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using TaskManagementSystem.Application.Interfaces.Repositories;
 using TaskManagementSystem.Application.Models;
+using TaskManagementSystem.Domain.Entities;
 using TaskManagementSystem.Infrastructure.Data;
 using TaskEntity = TaskManagementSystem.Domain.Entities.Task;
 
@@ -86,5 +87,52 @@ public class TaskRepository : Repository<TaskEntity>, ITaskRepository
         }
 
         return query;
+    }
+    public async Task<IEnumerable<Label>> GetLabelsByTaskIdAsync(int taskId)
+    {
+        return await _context.TaskLabels
+            .Where(tl => tl.TaskId == taskId)
+            .Select(tl => tl.Label)
+            .ToListAsync();
+    }
+
+    public async Task<bool> AddLabelAsync(int taskId, int labelId)
+    {
+        var exists = await _context.TaskLabels
+            .AnyAsync(tl =>
+                tl.TaskId == taskId &&
+                tl.LabelId == labelId);
+
+        if (exists)
+        {
+            return false;
+        }
+
+        await _context.TaskLabels.AddAsync(new TaskLabel
+        {
+            TaskId = taskId,
+            LabelId = labelId
+        });
+
+        return await _context.SaveChangesAsync() > 0;
+    }
+
+    public async Task<bool> RemoveLabelAsync(int taskId, int labelId)
+    {
+        var taskLabel = await _context.TaskLabels
+            .FirstOrDefaultAsync(tl =>
+                tl.TaskId == taskId &&
+                tl.LabelId == labelId);
+
+        if (taskLabel == null)
+        {
+            return false;
+        }
+
+        _context.TaskLabels.Remove(taskLabel);
+
+        await _context.SaveChangesAsync();
+
+        return true;
     }
 }

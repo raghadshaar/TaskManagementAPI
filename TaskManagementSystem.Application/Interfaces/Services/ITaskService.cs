@@ -1,4 +1,5 @@
-﻿using TaskManagementSystem.Application.DTOs.Tasks;
+﻿using TaskManagementSystem.Application.DTOs.Labels;
+using TaskManagementSystem.Application.DTOs.Tasks;
 using TaskManagementSystem.Application.Models;
 using TaskStatus = TaskManagementSystem.Domain.Enums.TaskStatus;
 
@@ -12,4 +13,9 @@ public interface ITaskService
     Task<TaskDto?> UpdateTaskAsync(int id, UpdateTaskDto dto);
     Task<bool> DeleteTaskAsync(int id);
     Task<TaskDto?> UpdateStatusAsync(int id, TaskStatus newStatus);
+    Task<IEnumerable<LabelDto>> GetTaskLabelsAsync(int taskId);
+
+    Task<bool> AddLabelToTaskAsync(int taskId, int labelId);
+
+    Task<bool> RemoveLabelFromTaskAsync(int taskId, int labelId);
 }

@@ -6,6 +6,7 @@ using TaskManagementSystem.Application.Models;
 using TaskEntity = TaskManagementSystem.Domain.Entities.Task;
 using TaskManagementSystem.Domain.Enums;
 using TaskStatus = TaskManagementSystem.Domain.Enums.TaskStatus;
+using TaskManagementSystem.Application.DTOs.Labels;
 
 namespace TaskManagementSystem.Application.Services;
 
@@ -13,11 +14,13 @@ public class TaskService : ITaskService
 {
     private readonly ITaskRepository _taskRepository;
     private readonly IMapper _mapper;
+    private readonly ILabelRepository _labelRepository;
 
-    public TaskService(ITaskRepository taskRepository, IMapper mapper)
+    public TaskService(ITaskRepository taskRepository, IMapper mapper, ILabelRepository labelRepository)
     {
         _taskRepository = taskRepository;
         _mapper = mapper;
+        _labelRepository = labelRepository;
     }
 
     public async Task<TaskDto> CreateTaskAsync(CreateTaskDto dto, int createdByUserId)
@@ -115,4 +118,42 @@ public class TaskService : ITaskService
             _ => false
         };
     }
+    public async Task<IEnumerable<LabelDto>> GetTaskLabelsAsync(int taskId)
+    {
+        var labels = await _taskRepository.GetLabelsByTaskIdAsync(taskId);
+
+        return _mapper.Map<IEnumerable<LabelDto>>(labels);
+    }
+
+    public async Task<bool> AddLabelToTaskAsync(int taskId, int labelId)
+    {
+        var task = await _taskRepository.GetByIdAsync(taskId);
+
+        if (task == null)
+        {
+            return false;
+        }
+
+        var label = await _labelRepository.GetByIdAsync(labelId);
+
+        if (label == null)
+        {
+            return false;
+        }
+
+        return await _taskRepository.AddLabelAsync(taskId, labelId);
+    }
+
+    public async Task<bool> RemoveLabelFromTaskAsync(int taskId, int labelId)
+    {
+        var task = await _taskRepository.GetByIdAsync(taskId);
+
+        if (task == null)
+        {
+            return false;
+        }
+
+        return await _taskRepository.RemoveLabelAsync(taskId, labelId);
+    }
+
 }
