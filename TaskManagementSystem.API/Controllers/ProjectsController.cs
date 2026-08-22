@@ -2,11 +2,12 @@
 using TaskManagementSystem.Application.DTOs.Projects;
 using TaskManagementSystem.Application.DTOs.Tasks;
 using TaskManagementSystem.Application.Interfaces.Services;
-
+using Microsoft.AspNetCore.Authorization;
 namespace TaskManagementSystem.API.Controllers;
 
 [Route("api/[controller]")]
 [ApiController]
+[Authorize]
 public class ProjectsController : ControllerBase
 {
     private readonly IProjectService _projectService;

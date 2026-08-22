@@ -1,13 +1,17 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using System.Security.Claims;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using TaskManagementSystem.Application.DTOs.Labels;
 using TaskManagementSystem.Application.DTOs.Tasks;
 using TaskManagementSystem.Application.Interfaces.Services;
 using TaskManagementSystem.Application.Models;
 using TaskStatus = TaskManagementSystem.Domain.Enums.TaskStatus;
-using TaskManagementSystem.Application.DTOs.Labels;
+
 namespace TaskManagementSystem.API.Controllers;
 
 [Route("api/[controller]")]
 [ApiController]
+[Authorize]
 public class TasksController : ControllerBase
 {
     private readonly ITaskService _taskService;
@@ -46,9 +50,9 @@ public class TasksController : ControllerBase
     [ProducesResponseType(400)]
     public async Task<IActionResult> CreateTask([FromBody] CreateTaskDto taskDto)
     {
-        var createdByUserId = 1;
+        var userId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
 
-        var task = await _taskService.CreateTaskAsync(taskDto, createdByUserId);
+        var task = await _taskService.CreateTaskAsync(taskDto, userId);
 
         return CreatedAtAction(nameof(GetTask), new { id = task.Id }, task);
     }
@@ -105,6 +109,7 @@ public class TasksController : ControllerBase
 
         return NoContent();
     }
+
     [HttpGet("{taskId:int}/labels")]
     [ProducesResponseType(200, Type = typeof(IEnumerable<LabelDto>))]
     [ProducesResponseType(404)]

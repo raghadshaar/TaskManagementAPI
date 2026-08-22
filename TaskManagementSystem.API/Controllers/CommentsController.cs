@@ -1,4 +1,6 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using System.Security.Claims;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using TaskManagementSystem.Application.DTOs.Comment;
 using TaskManagementSystem.Application.Interfaces.Services;
 
@@ -6,6 +8,7 @@ namespace TaskManagementSystem.API.Controllers;
 
 [Route("api/[controller]")]
 [ApiController]
+[Authorize]
 public class CommentsController : ControllerBase
 {
     private readonly ICommentService _commentService;
@@ -44,18 +47,13 @@ public class CommentsController : ControllerBase
     [ProducesResponseType(404)]
     public async Task<IActionResult> CreateComment([FromBody] CreateCommentDto commentDto)
     {
-        var userId = 1;
+        var userId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
 
         try
         {
-            var comment = await _commentService.CreateCommentAsync(
-                commentDto,
-                userId);
+            var comment = await _commentService.CreateCommentAsync(commentDto, userId);
 
-            return CreatedAtAction(
-                nameof(GetComment),
-                new { id = comment.Id },
-                comment);
+            return CreatedAtAction(nameof(GetComment), new { id = comment.Id }, comment);
         }
         catch (KeyNotFoundException ex)
         {

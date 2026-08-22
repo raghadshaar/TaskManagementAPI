@@ -1,11 +1,12 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using TaskManagementSystem.Application.DTOs.Labels;
 using TaskManagementSystem.Application.Interfaces.Services;
-
+using Microsoft.AspNetCore.Authorization;
 namespace TaskManagementSystem.API.Controllers;
 
 [Route("api/[controller]")]
 [ApiController]
+[Authorize]
 public class LabelsController : ControllerBase
 {
     private readonly ILabelService _labelService;
