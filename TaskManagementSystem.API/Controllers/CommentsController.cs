@@ -1,5 +1,5 @@
 ﻿using Microsoft.AspNetCore.Mvc;
-using TaskManagementSystem.Application.DTOs.Comments;
+using TaskManagementSystem.Application.DTOs.Comment;
 using TaskManagementSystem.Application.Interfaces.Services;
 
 namespace TaskManagementSystem.API.Controllers;

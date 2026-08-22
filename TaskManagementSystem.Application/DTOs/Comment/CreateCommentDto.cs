@@ -1,6 +1,6 @@
 ﻿using System.ComponentModel.DataAnnotations;
 
-namespace TaskManagementSystem.Application.DTOs.Comments;
+namespace TaskManagementSystem.Application.DTOs.Comment;
 
 public class CreateCommentDto
 {

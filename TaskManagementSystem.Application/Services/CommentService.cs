@@ -1,5 +1,5 @@
 ﻿using AutoMapper;
-using TaskManagementSystem.Application.DTOs.Comments;
+using TaskManagementSystem.Application.DTOs.Comment;
 using TaskManagementSystem.Application.Interfaces.Repositories;
 using TaskManagementSystem.Application.Interfaces.Services;
 using TaskManagementSystem.Domain.Entities;

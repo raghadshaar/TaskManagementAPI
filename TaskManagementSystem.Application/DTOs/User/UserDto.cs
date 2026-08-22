@@ -1,4 +1,4 @@
-﻿namespace TaskManagementSystem.Application.DTOs.Users;
+﻿namespace TaskManagementSystem.Application.DTOs.User;
 
 public class UserDto
 {

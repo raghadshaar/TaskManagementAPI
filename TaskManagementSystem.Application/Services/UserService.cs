@@ -1,4 +1,5 @@
 ﻿using AutoMapper;
+using TaskManagementSystem.Application.DTOs.User;
 using TaskManagementSystem.Application.DTOs.Users;
 using TaskManagementSystem.Application.Interfaces.Repositories;
 using TaskManagementSystem.Application.Interfaces.Services;
@@ -11,15 +12,18 @@ public class UserService : IUserService
     private readonly IUserRepository _userRepository;
     private readonly IPasswordHasher _passwordHasher;
     private readonly IMapper _mapper;
+    private readonly IJwtService _jwtService;
 
     public UserService(
         IUserRepository userRepository,
         IPasswordHasher passwordHasher,
-        IMapper mapper)
+        IMapper mapper,
+        IJwtService jwtService)
     {
         _userRepository = userRepository;
         _passwordHasher = passwordHasher;
         _mapper = mapper;
+        _jwtService = jwtService;
     }
 
     public async Task<IEnumerable<UserDto>> GetUsersAsync()
@@ -99,5 +103,25 @@ public class UserService : IUserService
         await _userRepository.SaveAsync();
 
         return true;
+    }
+    public async Task<string?> LoginAsync(LoginDto loginDto)
+    {
+        var user = await _userRepository.GetByEmailAsync(loginDto.Email);
+
+        if (user == null)
+        {
+            return null;
+        }
+
+        var isPasswordValid = _passwordHasher.VerifyPassword(
+            loginDto.Password,
+            user.PasswordHash);
+
+        if (!isPasswordValid)
+        {
+            return null;
+        }
+
+        return _jwtService.GenerateToken(user.Id, user.Email);
     }
 }

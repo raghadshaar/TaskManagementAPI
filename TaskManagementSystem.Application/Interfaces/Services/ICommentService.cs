@@ -1,4 +1,4 @@
-﻿using TaskManagementSystem.Application.DTOs.Comments;
+﻿using TaskManagementSystem.Application.DTOs.Comment;
 
 namespace TaskManagementSystem.Application.Interfaces.Services;
 

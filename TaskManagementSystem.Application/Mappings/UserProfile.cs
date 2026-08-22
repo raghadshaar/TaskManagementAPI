@@ -1,5 +1,5 @@
 ﻿using AutoMapper;
-using TaskManagementSystem.Application.DTOs.Users;
+using TaskManagementSystem.Application.DTOs.User;
 using TaskManagementSystem.Domain.Entities;
 
 namespace TaskManagementSystem.Application.Mappings;
