@@ -2,6 +2,7 @@
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using TaskManagementSystem.Application.Interfaces.Repositories;
+using TaskManagementSystem.Domain.Entities;
 using TaskManagementSystem.Infrastructure.Data;
 using TaskManagementSystem.Infrastructure.Repositories;
 
@@ -19,6 +20,7 @@ public static class DependencyInjection
         }
         services.AddDbContext<TaskManagementDbContext>(options =>options.UseSqlServer(connectionString));
         services.AddScoped<ITaskRepository, TaskRepository>();
+        services.AddScoped<IProjectRepository, ProjectRepository>();
 
         return services;
     }
