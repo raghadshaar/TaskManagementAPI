@@ -1,4 +1,4 @@
-﻿# Task Management RESTful API
+# Task Management RESTful API
 
 A RESTful API for managing tasks, projects, users, labels, and comments. The system allows users to create, update, track, filter, and manage tasks using a Clean Architecture approach.
 
@@ -136,6 +136,29 @@ Example header:
 Authorization: Bearer <your-token>
 ```
 
+## Authorization
+
+Authorization is based on the user's relationship with the resource.
+
+### Projects
+
+- `ProjectMember` is the basis for project authorization.
+- Users can only view and interact with projects where they are members.
+- When a user creates a project, they are automatically added as a project member.
+- No project owner or member role is currently used because it is not required by the project requirements.
+
+### Tasks
+
+- Task creators and assigned users can access a task.
+- Only the task creator can delete a task.
+- Task status changes require the user to have access to the task.
+- Task update permissions are intended to be restricted to the task creator.
+
+### Comments
+
+- Users can access comments through tasks they are authorized to access.
+- Users can delete only their own comments.
+
 ## Validation
 
 Server-side validation is implemented using Data Annotations and business validation.
@@ -179,6 +202,54 @@ Main entities include:
 - TaskLabel
 - ProjectMember
 
+`TaskLabel` represents the many-to-many relationship between tasks and labels.
+
+`ProjectMember` represents the many-to-many relationship between projects and users.
+
+## API Controllers
+
+The API currently provides controllers for:
+
+- `UsersController`
+  - Register
+  - Login
+  - Get Users
+  - Get User
+  - Update User
+  - Delete User
+
+- `ProjectsController`
+  - Get Projects
+  - Get Project
+  - Get Project Tasks
+  - Create Project
+  - Update Project
+  - Delete Project
+
+- `TasksController`
+  - Get Tasks
+  - Get Task
+  - Create Task
+  - Update Task
+  - Update Status
+  - Delete Task
+  - Get Task Labels
+  - Add Label to Task
+  - Remove Label from Task
+
+- `CommentsController`
+  - Get Task Comments
+  - Get Comment
+  - Create Comment
+  - Delete Comment
+
+- `LabelsController`
+  - Get Labels
+  - Get Label
+  - Create Label
+  - Update Label
+  - Delete Label
+
 ## Running the Project
 
 ### Prerequisites
@@ -207,15 +278,22 @@ dotnet run
 
 Swagger can then be used to explore and test the API endpoints.
 
-## API Controllers
+## Test Data
 
-The API currently provides controllers for:
+The project includes seed data for testing the API.
 
-- `TasksController`
-- `UsersController`
-- `ProjectsController`
-- `CommentsController`
-- `LabelsController`
+Additional test data can be generated for users and tasks to test:
+
+- Search
+- Filtering
+- Sorting
+- Optional pagination
+- Due dates
+- Overdue tasks
+- Task priorities
+- Task statuses
+- Project membership
+- Labels
 
 ## Project Status
 
