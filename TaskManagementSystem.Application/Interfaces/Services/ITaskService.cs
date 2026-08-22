@@ -17,4 +17,6 @@ public interface ITaskService
     Task<bool> AddLabelToTaskAsync(int taskId, int labelId);
 
     Task<bool> RemoveLabelFromTaskAsync(int taskId, int labelId);
+    Task<TaskDto?> UpdateStatusAsync(int id, TaskStatus newStatus);
+
 }

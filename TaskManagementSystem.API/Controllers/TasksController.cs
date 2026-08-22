@@ -1,7 +1,5 @@
 ﻿using System.Security.Claims;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using TaskManagementSystem.Application.DTOs.Labels;
 using TaskManagementSystem.Application.DTOs.Tasks;
 using TaskManagementSystem.Application.Interfaces.Services;
 using TaskManagementSystem.Application.Models;
@@ -11,7 +9,6 @@ namespace TaskManagementSystem.API.Controllers;
 
 [Route("api/[controller]")]
 [ApiController]
-[Authorize]
 public class TasksController : ControllerBase
 {
     private readonly ITaskService _taskService;
@@ -50,9 +47,9 @@ public class TasksController : ControllerBase
     [ProducesResponseType(400)]
     public async Task<IActionResult> CreateTask([FromBody] CreateTaskDto taskDto)
     {
-        var userId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+        var createdByUserId = 1;
 
-        var task = await _taskService.CreateTaskAsync(taskDto, userId);
+        var task = await _taskService.CreateTaskAsync(taskDto, createdByUserId);
 
         return CreatedAtAction(nameof(GetTask), new { id = task.Id }, task);
     }
@@ -62,7 +59,9 @@ public class TasksController : ControllerBase
     [ProducesResponseType(404)]
     public async Task<IActionResult> UpdateTask(int id, [FromBody] UpdateTaskDto updatedTask)
     {
-        var task = await _taskService.UpdateTaskAsync(id, updatedTask);
+        var userId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+
+        var task = await _taskService.UpdateTaskAsync(id, updatedTask, userId);
 
         if (task == null)
         {
@@ -100,56 +99,11 @@ public class TasksController : ControllerBase
     [ProducesResponseType(404)]
     public async Task<IActionResult> DeleteTask(int id)
     {
-        var deleted = await _taskService.DeleteTaskAsync(id);
+        var userId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+
+        var deleted = await _taskService.DeleteTaskAsync(id, userId);
 
         if (!deleted)
-        {
-            return NotFound();
-        }
-
-        return NoContent();
-    }
-
-    [HttpGet("{taskId:int}/labels")]
-    [ProducesResponseType(200, Type = typeof(IEnumerable<LabelDto>))]
-    [ProducesResponseType(404)]
-    public async Task<IActionResult> GetTaskLabels(int taskId)
-    {
-        var task = await _taskService.GetTaskByIdAsync(taskId);
-
-        if (task == null)
-        {
-            return NotFound();
-        }
-
-        var labels = await _taskService.GetTaskLabelsAsync(taskId);
-
-        return Ok(labels);
-    }
-
-    [HttpPost("{taskId:int}/labels/{labelId:int}")]
-    [ProducesResponseType(204)]
-    [ProducesResponseType(404)]
-    public async Task<IActionResult> AddLabelToTask(int taskId, int labelId)
-    {
-        var added = await _taskService.AddLabelToTaskAsync(taskId, labelId);
-
-        if (!added)
-        {
-            return NotFound();
-        }
-
-        return NoContent();
-    }
-
-    [HttpDelete("{taskId:int}/labels/{labelId:int}")]
-    [ProducesResponseType(204)]
-    [ProducesResponseType(404)]
-    public async Task<IActionResult> RemoveLabelFromTask(int taskId, int labelId)
-    {
-        var removed = await _taskService.RemoveLabelFromTaskAsync(taskId, labelId);
-
-        if (!removed)
         {
             return NotFound();
         }
