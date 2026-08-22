@@ -1,4 +1,4 @@
-﻿namespace TaskManagementSystem.Application.DTOs.Labels;
+﻿namespace TaskManagementSystem.Application.DTOs.Label;
 
 public class LabelDto
 {

@@ -1,5 +1,5 @@
 ﻿using AutoMapper;
-using TaskManagementSystem.Application.DTOs.Tasks;
+using TaskManagementSystem.Application.DTOs.Task;
 using TaskManagementSystem.Domain.Entities;
 using TaskManagementSystem.Domain.Enums;
 using Task = TaskManagementSystem.Domain.Entities.Task;

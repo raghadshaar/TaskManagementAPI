@@ -1,4 +1,4 @@
-﻿namespace TaskManagementSystem.Application.DTOs.Projects;
+﻿namespace TaskManagementSystem.Application.DTOs.Project;
 
 public class ProjectDto
 {
