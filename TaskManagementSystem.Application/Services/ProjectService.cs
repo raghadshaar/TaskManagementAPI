@@ -25,12 +25,10 @@ public class ProjectService : IProjectService
 
     public async Task<IEnumerable<ProjectDto>> GetProjectsAsync(int userId)
     {
-        var projects = await _projectRepository.GetAllAsync();
+        var projects = await _projectSpecificRepository
+            .GetProjectsByUserIdAsync(userId);
 
-        var userProjects = projects
-            .Where(p => p.ProjectMembers.Any(pm => pm.UserId == userId));
-
-        return _mapper.Map<IEnumerable<ProjectDto>>(userProjects);
+        return _mapper.Map<IEnumerable<ProjectDto>>(projects);
     }
 
     public async Task<ProjectDto?> GetProjectByIdAsync(int id, int userId)

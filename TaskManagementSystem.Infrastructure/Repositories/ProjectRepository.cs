@@ -27,4 +27,10 @@ public class ProjectRepository : Repository<Project>, IProjectRepository
         return await _context.ProjectMembers
             .AnyAsync(pm => pm.ProjectId == projectId && pm.UserId == userId);
     }
+    public async Task<IEnumerable<Project>> GetProjectsByUserIdAsync(int userId)
+    {
+        return await _context.Projects
+            .Where(p => p.ProjectMembers.Any(pm => pm.UserId == userId))
+            .ToListAsync();
+    }
 }

@@ -11,6 +11,8 @@ namespace TaskManagementSystem.API.Controllers;
 [Route("api/[controller]")]
 [ApiController]
 [Authorize]
+[Tags("Tasks")]
+
 public class TasksController : ControllerBase
 {
     private readonly ITaskService _taskService;

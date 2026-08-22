@@ -9,6 +9,8 @@ namespace TaskManagementSystem.API.Controllers;
 
 [Route("api/[controller]")]
 [ApiController]
+[Tags("Users")]
+
 public class UsersController : ControllerBase
 {
     private readonly IUserService _userService;

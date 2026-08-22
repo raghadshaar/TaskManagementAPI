@@ -9,6 +9,8 @@ namespace TaskManagementSystem.API.Controllers;
 [Route("api/[controller]")]
 [ApiController]
 [Authorize]
+[Tags("Comments")]
+
 public class CommentsController : ControllerBase
 {
     private readonly ICommentService _commentService;

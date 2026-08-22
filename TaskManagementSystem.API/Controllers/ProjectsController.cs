@@ -10,6 +10,8 @@ namespace TaskManagementSystem.API.Controllers;
 [Route("api/[controller]")]
 [ApiController]
 [Authorize]
+[Tags("Projects")]
+
 public class ProjectsController : ControllerBase
 {
     private readonly IProjectService _projectService;

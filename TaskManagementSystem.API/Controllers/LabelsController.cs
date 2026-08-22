@@ -7,6 +7,8 @@ namespace TaskManagementSystem.API.Controllers;
 [Route("api/[controller]")]
 [ApiController]
 [Authorize]
+[Tags("Labels")]
+
 public class LabelsController : ControllerBase
 {
     private readonly ILabelService _labelService;
