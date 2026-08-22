@@ -8,6 +8,7 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using System.Text;
 using TaskManagementSystem.API.Middleware;
+using Microsoft.OpenApi.Models;
 
 namespace TaskManagementSystem.API
 {
@@ -48,7 +49,32 @@ namespace TaskManagementSystem.API
                     Type = "string",
                     Example = new Microsoft.OpenApi.Any.OpenApiString("04:00:00")
                 });
+                options.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
+                {
+                    Name = "Authorization",
+                    Type = SecuritySchemeType.Http,
+                    Scheme = "Bearer",
+                    BearerFormat = "JWT",
+                    In = ParameterLocation.Header,
+                    Description = "Enter your JWT token."
+                });
+
+                options.AddSecurityRequirement(new OpenApiSecurityRequirement
+                {
+                    {
+                        new OpenApiSecurityScheme
+                        {
+                            Reference = new OpenApiReference
+                            {
+                                Type = ReferenceType.SecurityScheme,
+                                Id = "Bearer"
+                            }
+                        },
+                        Array.Empty<string>()
+                    }
+                });
             });
+
             builder.Services.AddInfrastructure(builder.Configuration);
             builder.Services.AddApplicationServices();
             builder.Services
