@@ -17,6 +17,8 @@ public static class DataSeeder
         SeedTasks(context);
         SeedComments(context);
         SeedTaskLabels(context);
+
+        TestDataSeeder.Seed(context);
     }
 
     private static void SeedUsers(TaskManagementDbContext context)
